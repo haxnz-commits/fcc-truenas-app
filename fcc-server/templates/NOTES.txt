@@ -1,0 +1,63 @@
+Thank you for installing Free Claude Code Server!
+
+## Access the Web UI
+
+After the pod is running, you can access the admin panel at:
+
+{{- if .Values.ingress.enabled }}
+http://{{ (index .Values.ingress.hosts 0).host }}/admin
+{{- else }}
+kubectl port-forward svc/{{ include "fcc-server.fullname" . }} 8083:8083
+Then open http://localhost:8083/admin
+{{- end }}
+
+## Default Configuration
+
+- **Admin Token**: `freecc` (set via `ANTHROPIC_AUTH_TOKEN` env var)
+- **Port**: 8083
+- **Log Level**: DEBUG
+
+## Persistence
+
+The following data is persisted via PVCs:
+- `/home/vinny/.fcc` - Managed configuration (API keys, model settings)
+- `/home/vinny/.claude` - Claude credentials and sessions
+- `/home/vinny/.ssh` - SSH keys for LLaMA.cpp lifecycle (read-only)
+
+## LLaMA.cpp On-Demand Startup
+
+The app includes lifecycle management for LLaMA.cpp running on a Windows host:
+- **Windows Host**: {{ .Values.env.WINDOWS_HOST }}
+- **Windows User**: {{ .Values.env.WINDOWS_USER }}
+- **SSH Key**: {{ .Values.env.SSH_KEY }}
+
+To customize lifecycle commands, edit the ConfigMap or override via values.yaml.
+
+## Customization
+
+To customize the deployment, create a `values.yaml` file and install with:
+
+```bash
+helm install fcc-server ./fcc-server -f values.yaml
+```
+
+Common customizations:
+- Change `image.repository` and `image.tag` for pre-built images
+- Adjust `resources.limits` for CPU/memory
+- Modify `persistence` sizes and storage classes
+- Update `env` variables for API keys and settings
+- Configure `ingress.hosts` for your domain
+
+## Upgrading
+
+```bash
+helm upgrade fcc-server ./fcc-server -f values.yaml
+```
+
+## Uninstalling
+
+```bash
+helm uninstall fcc-server
+# Note: PVCs are retained by default. Delete manually if needed:
+# kubectl delete pvc -l app.kubernetes.io/instance=fcc-server
+```

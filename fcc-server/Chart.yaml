@@ -1,0 +1,17 @@
+apiVersion: v2
+name: fcc-server
+description: Free Claude Code Server - Local proxy connecting coding agents to OpenAI-compatible AI providers
+type: application
+version: 1.0.0
+appVersion: "6.19.58"
+keywords:
+  - claude
+  - llm
+  - proxy
+  - ai
+  - coding
+maintainers:
+  - name: vinny
+    email: vinny@example.com
+home: https://github.com/Alishahryar1/free-claude-code
+icon: https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/assets/icon.png

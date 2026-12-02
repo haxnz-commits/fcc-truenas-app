@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fcc-server.fullname" . }}
+  labels:
+    {{- include "fcc-server.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "fcc-server.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fcc-server.selectorLabels" . | nindent 8 }}
+      annotations:
+        {{- include "fcc-server.annotations" . | nindent 8 }}
+    spec:
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          env:
+            {{- range $key, $value := .Values.env }}
+            - name: {{ $key }}
+              value: "{{ $value }}"
+            {{- end }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          startupProbe:
+            {{- toYaml .Values.startupProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.persistence.config.enabled }}
+            - name: config
+              mountPath: {{ .Values.persistence.config.mountPath }}
+            {{- end }}
+            {{- if .Values.persistence.claude.enabled }}
+            - name: claude
+              mountPath: {{ .Values.persistence.claude.mountPath }}
+            {{- end }}
+            {{- if .Values.persistence.ssh.enabled }}
+            - name: ssh
+              mountPath: {{ .Values.persistence.ssh.mountPath }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- if .Values.persistence.config.enabled }}
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ include "fcc-server.fullname" . }}-config
+        {{- end }}
+        {{- if .Values.persistence.claude.enabled }}
+        - name: claude
+          persistentVolumeClaim:
+            claimName: {{ include "fcc-server.fullname" . }}-claude
+        {{- end }}
+        {{- if .Values.persistence.ssh.enabled }}
+        - name: ssh
+          persistentVolumeClaim:
+            claimName: {{ include "fcc-server.fullname" . }}-ssh
+        {{- end }}
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+      tolerations:
+        {{- toYaml .Values.tolerations | nindent 8 }}
+      affinity:
+        {{- toYaml .Values.affinity | nindent 8 }}

@@ -1,0 +1,144 @@
+# Default values for fcc-server
+# This is a TrueNAS SCALE app configuration
+
+# Image configuration
+image:
+  repository: fcc-server
+  tag: local
+  pullPolicy: IfNotPresent
+
+# Build configuration (for local builds)
+build:
+  enabled: true
+  context: .
+  args:
+    PUID: 1002
+    PGID: 1002
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 8083
+  targetPort: 8083
+
+# Ingress configuration (for TrueNAS app portal)
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: fcc-server.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Resource limits
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+# Persistence configuration
+persistence:
+  config:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    mountPath: /home/vinny/.fcc
+  claude:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    mountPath: /home/vinny/.claude
+  ssh:
+    enabled: true
+    existingClaim: ""
+    storageClass: ""
+    accessMode: ReadOnlyMany
+    size: 100Mi
+    mountPath: /home/vinny/.ssh
+
+# Environment variables
+env:
+  PORT: "8083"
+  HOST: "0.0.0.0"
+  LOG_LEVEL: "DEBUG"
+  LOG_API_ERROR_TRACEBACKS: "true"
+  ADMIN_REMOTE_ACCESS: "true"
+  # LLaMA.cpp lifecycle settings
+  WINDOWS_HOST: "10.1.1.108"
+  WINDOWS_USER: "vinnyg"
+  LLAMA_TASK_NAME: "llama-server"
+  SSH_KEY: "/home/vinny/.ssh/id_rsa"
+  # Optional: Proxy auth
+  PROXY_AUTH_ENABLED: "false"
+  ANTHROPIC_AUTH_TOKEN: "freecc"
+
+# Security context
+securityContext:
+  runAsUser: 1002
+  runAsGroup: 1002
+  fsGroup: 1002
+  runAsNonRoot: true
+
+# Pod security context
+podSecurityContext:
+  runAsUser: 1002
+  runAsGroup: 1002
+  fsGroup: 1002
+  runAsNonRoot: true
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8083
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8083
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Startup probe (for slow starting containers)
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8083
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+
+# Node selector (optional)
+nodeSelector: {}
+
+# Tolerations (optional)
+tolerations: []
+
+# Affinity (optional)
+affinity: {}
+
+# Additional labels
+additionalLabels: {}
+
+# Additional annotations
+additionalAnnotations: {}

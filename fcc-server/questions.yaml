@@ -1,0 +1,187 @@
+# TrueNAS SCALE App Configuration Questions
+# This file defines the configuration UI in TrueNAS Apps
+
+questions:
+  # === Network ===
+  - variable: ingress.enabled
+    label: "Enable Ingress"
+    description: "Expose the web UI via TrueNAS ingress (requires configured ingress controller)"
+    schema:
+      type: boolean
+      default: true
+      show_subquestions_if: true
+      subquestions:
+        - variable: ingress.hosts[0].host
+          label: "Ingress Hostname"
+          description: "Hostname for accessing the admin UI (e.g., fcc-server.yourdomain.com)"
+          schema:
+            type: string
+            default: "fcc-server.local"
+            required: true
+
+  # === Image ===
+  - variable: image.repository
+    label: "Container Image Repository"
+    description: "Docker image repository (use local build if empty)"
+    schema:
+      type: string
+      default: "fcc-server"
+  - variable: image.tag
+    label: "Container Image Tag"
+    description: "Docker image tag"
+    schema:
+      type: string
+      default: "local"
+
+  # === Resources ===
+  - variable: resources.limits.cpu
+    label: "CPU Limit"
+    description: "Maximum CPU cores (e.g., 2000m = 2 cores)"
+    schema:
+      type: string
+      default: "2000m"
+  - variable: resources.limits.memory
+    label: "Memory Limit"
+    description: "Maximum memory (e.g., 4Gi = 4 GB)"
+    schema:
+      type: string
+      default: "4Gi"
+  - variable: resources.requests.cpu
+    label: "CPU Request"
+    description: "Reserved CPU cores"
+    schema:
+      type: string
+      default: "500m"
+  - variable: resources.requests.memory
+    label: "Memory Request"
+    description: "Reserved memory"
+    schema:
+      type: string
+      default: "1Gi"
+
+  # === Persistence ===
+  - variable: persistence.config.enabled
+    label: "Enable Config Persistence"
+    description: "Persist managed configuration (.fcc directory)"
+    schema:
+      type: boolean
+      default: true
+      show_subquestions_if: true
+      subquestions:
+        - variable: persistence.config.size
+          label: "Config Storage Size"
+          schema:
+            type: string
+            default: "2Gi"
+        - variable: persistence.config.storageClass
+          label: "Config Storage Class"
+          description: "Leave empty for default"
+          schema:
+            type: string
+            default: ""
+
+  - variable: persistence.claude.enabled
+    label: "Enable Claude Persistence"
+    description: "Persist Claude credentials and sessions"
+    schema:
+      type: boolean
+      default: true
+      show_subquestions_if: true
+      subquestions:
+        - variable: persistence.claude.size
+          label: "Claude Storage Size"
+          schema:
+            type: string
+            default: "1Gi"
+        - variable: persistence.claude.storageClass
+          label: "Claude Storage Class"
+          schema:
+            type: string
+            default: ""
+
+  - variable: persistence.ssh.enabled
+    label: "Enable SSH Key Persistence"
+    description: "Mount SSH keys for LLaMA.cpp lifecycle (read-only)"
+    schema:
+      type: boolean
+      default: true
+      show_subquestions_if: true
+      subquestions:
+        - variable: persistence.ssh.size
+          label: "SSH Storage Size"
+          schema:
+            type: string
+            default: "100Mi"
+        - variable: persistence.ssh.storageClass
+          label: "SSH Storage Class"
+          schema:
+            type: string
+            default: ""
+
+  # === Environment Variables ===
+  - variable: env.ADMIN_REMOTE_ACCESS
+    label: "Allow Remote Admin Access"
+    description: "Enable admin UI access from non-localhost IPs"
+    schema:
+      type: boolean
+      default: true
+  - variable: env.ANTHROPIC_AUTH_TOKEN
+    label: "Admin UI Bearer Token"
+    description: "Token for authenticating to the admin UI"
+    schema:
+      type: string
+      default: "freecc"
+      private: true
+  - variable: env.LOG_LEVEL
+    label: "Log Level"
+    description: "Logging verbosity"
+    schema:
+      type: string
+      default: "DEBUG"
+      enum: ["DEBUG", "INFO", "WARNING", "ERROR"]
+  - variable: env.PROXY_AUTH_ENABLED
+    label: "Enable Proxy Authentication"
+    description: "Require auth token for API proxy endpoints"
+    schema:
+      type: boolean
+      default: false
+
+  # === LLaMA.cpp Lifecycle ===
+  - variable: env.WINDOWS_HOST
+    label: "Windows Host for LLaMA.cpp"
+    description: "IP or hostname of Windows machine running LLaMA.cpp"
+    schema:
+      type: string
+      default: "10.1.1.108"
+  - variable: env.WINDOWS_USER
+    label: "Windows SSH User"
+    description: "SSH username for Windows host"
+    schema:
+      type: string
+      default: "vinnyg"
+  - variable: env.LLAMA_TASK_NAME
+    label: "LLaMA.cpp Task Name"
+    description: "Windows scheduled task name for llama-server"
+    schema:
+      type: string
+      default: "llama-server"
+  - variable: env.SSH_KEY
+    label: "SSH Key Path"
+    description: "Path to SSH private key inside container (mounted from persistence)"
+    schema:
+      type: string
+      default: "/home/vinny/.ssh/id_rsa"
+
+  # === Security ===
+  - variable: securityContext.runAsUser
+    label: "Run as User ID"
+    description: "UID for container process"
+    schema:
+      type: int
+      default: 1002
+  - variable: securityContext.runAsGroup
+    label: "Run as Group ID"
+    description: "GID for container process"
+    schema:
+      type: int
+      default: 1002
